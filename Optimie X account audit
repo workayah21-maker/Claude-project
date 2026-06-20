@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تدقيق حساب X — OptimizeApp</title>
+<style>
+  :root {
+    --purple: #6300FF;
+    --purple-light: #8B25E5;
+    --purple-bg: #F3EDFF;
+    --purple-dark: #3C3489;
+    --yellow: #FFCC00;
+    --yellow-bg: #FAEEDA;
+    --pink: #FF005C;
+    --pink-bg: #FBEAF0;
+    --green: #22C55E;
+    --green-bg: #EAF3DE;
+    --red: #E24B4A;
+    --red-bg: #FCEBEB;
+    --blue: #185FA5;
+    --blue-bg: #E6F1FB;
+    --gray: #5F5E5A;
+    --gray-bg: #F1EFE8;
+    --text: #1a1a1a;
+    --text-muted: #6B6B6B;
+    --border: rgba(0,0,0,0.1);
+    --bg: #FAFAFA;
+    --card-bg: #FFFFFF;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.7; }
+  
+  nav { background: #1a1a1a; color: white; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+  .nav-logo { width: 32px; height: 32px; background: var(--purple); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 13px; }
+  .nav-title { font-size: 15px; font-weight: 600; }
+  .nav-sub { font-size: 12px; color: rgba(255,255,255,0.6); }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab { padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; color: rgba(255,255,255,0.7); border: none; background: none; transition: all 0.2s; }
+  .nav-tab.active, .nav-tab:hover { background: rgba(255,255,255,0.15); color: white; }
+
+  .cover { background: linear-gradient(135deg, #1a1a1a 0%, #2d1a4d 100%); color: white; padding: 60px 40px; text-align: center; }
+  .cover-badge { display: inline-block; background: var(--purple); color: white; font-size: 11px; font-weight: 600; padding: 4px 14px; border-radius: 20px; margin-bottom: 16px; letter-spacing: 1px; }
+  .cover h1 { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+  .cover-sub { font-size: 17px; color: rgba(255,255,255,0.7); margin-bottom: 32px; }
+  .cover-stats { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; }
+  .cstat { text-align: center; }
+  .cstat-val { font-size: 36px; font-weight: 700; line-height: 1; }
+  .cstat-lbl { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+  .cstat-val.red { color: #F09595; }
+  .cstat-val.yellow { color: var(--yellow); }
+  .cstat-val.green { color: #4ADE80; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+  
+  section { margin-bottom: 48px; display: none; }
+  section.active { display: block; }
+  
+  .sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--purple); }
+  .sec-num { width: 36px; height: 36px; background: var(--purple); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .sec-title { font-size: 22px; font-weight: 700; }
+  .sec-sub { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+
+  .card { background: var(--card-bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px; }
+  .card-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+
+  .score-card { background: var(--card-bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .score-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .score-label { font-size: 15px; font-weight: 600; }
+  .score-val { font-size: 28px; font-weight: 700; }
+  .score-val.red { color: var(--red); }
+  .score-val.yellow { color: #BA7517; }
+  .score-val.green { color: #3B6D11; }
+  .score-bar-bg { background: #E5E5E5; border-radius: 4px; height: 8px; overflow: hidden; }
+  .score-bar { height: 8px; border-radius: 4px; transition: width 1s ease; }
+  .score-bar.red { background: var(--red); }
+  .score-bar.yellow { background: var(--yellow); }
+  .score-bar.green { background: var(--green); }
+  .score-bar.purple { background: var(--purple); }
+  .score-note { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+
+  .total-score { background: #1a1a1a; color: white; border-radius: var(--radius); padding: 32px; margin-bottom: 24px; text-align: center; }
+  .total-score-val { font-size: 72px; font-weight: 800; line-height: 1; color: var(--yellow); }
+  .total-score-sub { font-size: 16px; color: rgba(255,255,255,0.6); margin-top: 8px; }
+  .total-score-label { font-size: 13px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; margin: 2px; }
+  .tag.red { background: var(--red-bg); color: var(--red); }
+  .tag.green { background: var(--green-bg); color: #3B6D11; }
+  .tag.yellow { background: var(--yellow-bg); color: #854F0B; }
+  .tag.purple { background: var(--purple-bg); color: var(--purple-dark); }
+  .tag.blue { background: var(--blue-bg); color: var(--blue); }
+  .tag.gray { background: var(--gray-bg); color: var(--gray); }
+
+  .alert { border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 12px; font-size: 14px; border-right: 4px solid; }
+  .alert.red { background: var(--red-bg); border-color: var(--red); }
+  .alert.yellow { background: var(--yellow-bg); border-color: var(--yellow); }
+  .alert.green { background: var(--green-bg); border-color: var(--green); }
+  .alert.purple { background: var(--purple-bg); border-color: var(--purple); }
+  .alert.blue { background: var(--blue-bg); border-color: var(--blue); }
+  .alert strong { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+
+  .table-wrap { overflow-x: auto; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { background: #F5F5F5; padding: 10px 14px; text-align: right; font-weight: 600; font-size: 13px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 14px; border-bottom: 0.5px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFAFA; }
+
+  .post-box { border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 10px; border: 0.5px solid var(--border); background: var(--card-bg); }
+  .post-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .post-text { font-size: 14px; line-height: 1.6; }
+  .post-stats { display: flex; gap: 16px; margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+  .post-stat { display: flex; align-items: center; gap: 4px; }
+
+  .criteria-card { border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; border: 0.5px solid var(--border); }
+  .criteria-header { padding: 18px 24px; color: white; display: flex; justify-content: space-between; align-items: center; }
+  .criteria-header.c1 { background: var(--purple); }
+  .criteria-header.c2 { background: #185FA5; }
+  .criteria-header.c3 { background: #0F6E56; }
+  .criteria-header.c4 { background: #854F0B; }
+  .criteria-score { font-size: 32px; font-weight: 800; }
+  .criteria-body { padding: 20px 24px; }
+  .criteria-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .criteria-col h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .criteria-col.good h4 { color: #3B6D11; }
+  .criteria-col.bad h4 { color: var(--red); }
+  .criteria-col.fix h4 { color: var(--purple-dark); }
+  .criteria-col ul { list-style: none; padding: 0; }
+  .criteria-col li { font-size: 13px; padding: 4px 0; padding-right: 14px; position: relative; color: var(--text-muted); }
+  .criteria-col li::before { content: '›'; position: absolute; right: 0; color: inherit; }
+  .criteria-col.good li::before { color: var(--green); }
+  .criteria-col.bad li::before { color: var(--red); }
+  .criteria-col.fix li::before { color: var(--purple); }
+
+  .content-examples { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .content-examples { grid-template-columns: 1fr; } .criteria-row { grid-template-columns: 1fr; } }
+  
+  .example-box { background: var(--purple-bg); border-radius: var(--radius-sm); padding: 16px; font-size: 13px; line-height: 1.7; border: 0.5px solid rgba(99,0,255,0.2); }
+  .example-box .ex-label { font-size: 11px; font-weight: 700; color: var(--purple); margin-bottom: 8px; letter-spacing: 0.5px; }
+  
+  .routine-step { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 0.5px solid var(--border); }
+  .routine-step:last-child { border-bottom: none; }
+  .step-time { min-width: 48px; font-size: 12px; font-weight: 700; color: var(--purple); }
+  .step-text { font-size: 14px; }
+
+  .plan-week { background: var(--card-bg); border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .plan-week-header { background: var(--purple); color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .plan-week-title { font-size: 16px; font-weight: 600; }
+  .plan-week-body { padding: 20px; display: none; }
+  .plan-week.open .plan-week-body { display: block; }
+  .plan-day { margin-bottom: 14px; }
+  .plan-day-name { font-size: 13px; font-weight: 700; color: var(--purple); margin-bottom: 6px; }
+  .plan-day ul { list-style: none; padding: 0; }
+  .plan-day li { font-size: 13px; padding: 3px 0; padding-right: 16px; position: relative; color: var(--text-muted); }
+  .plan-day li::before { content: '◦'; position: absolute; right: 0; color: var(--purple); }
+
+  .priority-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 0.5px solid var(--border); }
+  .priority-num { min-width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: white; flex-shrink: 0; }
+  .priority-num.high { background: var(--red); }
+  .priority-num.mid { background: var(--yellow); color: #333; }
+  .priority-num.low { background: var(--green); }
+  .priority-text { font-size: 14px; flex: 1; }
+  .priority-text strong { display: block; font-weight: 600; margin-bottom: 2px; }
+  .priority-text span { font-size: 12px; color: var(--text-muted); }
+
+  .bio-option { border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 10px; }
+  .bio-option .opt-num { font-size: 11px; font-weight: 700; color: var(--purple); margin-bottom: 6px; }
+  .bio-option .opt-text { font-size: 14px; direction: rtl; }
+
+  .quick-wins { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  @media (max-width: 600px) { .quick-wins { grid-template-columns: 1fr; } }
+  .qw-card { background: var(--yellow-bg); border-radius: var(--radius-sm); padding: 16px; border: 0.5px solid rgba(186,117,23,0.3); }
+  .qw-card .qw-num { font-size: 11px; font-weight: 700; color: #854F0B; margin-bottom: 6px; }
+  .qw-card p { font-size: 13px; color: var(--text); }
+
+  .collapse-btn { background: none; border: none; cursor: pointer; font-size: 20px; color: rgba(255,255,255,0.8); }
+  
+  .research-item { padding: 16px 0; border-bottom: 0.5px solid var(--border); }
+  .research-item:last-child { border-bottom: none; }
+  .research-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .research-body { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+  .source-tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+  .source-tag.official { background: var(--green-bg); color: #3B6D11; }
+  .source-tag.inferred { background: var(--yellow-bg); color: #854F0B; }
+  .source-tag.expert { background: var(--blue-bg); color: var(--blue); }
+
+  .missing-data { background: var(--yellow-bg); border: 0.5px solid rgba(186,117,23,0.4); border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 16px; font-size: 13px; }
+  .missing-data strong { color: #854F0B; display: block; margin-bottom: 4px; }
+
+  .funnel-step { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+  .funnel-arrow { color: var(--text-muted); font-size: 18px; }
+  .funnel-box { flex: 1; background: var(--purple-bg); border-radius: var(--radius-sm); padding: 10px 16px; font-size: 13px; }
+
+  .thread-idea { background: var(--card-bg); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 10px; }
+  .thread-idea .ti-label { font-size: 11px; font-weight: 700; color: var(--purple); margin-bottom: 6px; letter-spacing: 0.5px; }
+  .thread-idea .ti-hook { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .thread-idea .ti-tweets { font-size: 12px; color: var(--text-muted); }
+
+  .reply-example { padding: 12px 16px; border-radius: var(--radius-sm); border-right: 3px solid var(--purple); background: var(--purple-bg); margin-bottom: 8px; font-size: 14px; }
+
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 12px; margin-bottom: 20px; }
+  .metric-box { background: var(--card-bg); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 16px; text-align: center; }
+  .metric-val { font-size: 28px; font-weight: 700; line-height: 1; }
+  .metric-lbl { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .metric-val.purple { color: var(--purple); }
+  .metric-val.red { color: var(--red); }
+  .metric-val.yellow { color: #854F0B; }
+  .metric-val.green { color: #3B6D11; }
+
+  .competitor-row { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 16px; padding: 14px 0; border-bottom: 0.5px solid var(--border); align-items: start; }
+  .competitor-row:last-child { border-bottom: none; }
+  .comp-name { font-size: 14px; font-weight: 600; }
+  .comp-handle { font-size: 12px; color: var(--text-muted); }
+
+  .brief-section { margin-bottom: 20px; }
+  .brief-section h4 { font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--purple-dark); }
+  .brief-section ul { list-style: none; padding: 0; }
+  .brief-section li { font-size: 14px; padding: 5px 0; padding-right: 18px; position: relative; color: var(--text-muted); border-bottom: 0.5px solid var(--border); }
+  .brief-section li:last-child { border-bottom: none; }
+  .brief-section li::before { content: '✓'; position: absolute; right: 0; color: var(--purple); font-size: 12px; }
+  .brief-section li.no::before { content: '✗'; color: var(--red); }
+
+  @media print {
+    nav { display: none; }
+    section { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">OA</div>
+    <div>
+      <div class="nav-title">تدقيق X — OptimizeApp</div>
+      <div class="nav-sub">@optimize_app · يونيو 2026</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('s0')">الملخص</button>
+    <button class="nav-tab" onclick="showSection('s1')">البحث</button>
+    <button class="nav-tab" onclick="showSection('s2')">التدقيق</button>
+    <button class="nav-tab" onclick="showSection('s3')">المحتوى</button>
+    <button class="nav-tab" onclick="showSection('s4')">التفاعل</button>
+    <button class="nav-tab" onclick="showSection('s5')">الخطة</button>
+    <button class="nav-tab" onclick="showSection('s6')">الأولويات</button>
+  </div>
+</nav>
+
+<div class="cover">
+  <div class="cover-badge">تدقيق X العضوي الشامل · 2026</div>
+  <h1>تطبيق أوبتيمايز على X</h1>
+  <p class="cover-sub">@optimize_app — تشخيص صادق + خطة نمو قابلة للتنفيذ فوراً</p>
+  <div class="cover-stats">
+    <div class="cstat"><div class="cstat-val yellow">43</div><div class="cstat-lbl">النتيجة الكلية / 100</div></div>
+    <div class="cstat"><div class="cstat-val red">372</div><div class="cstat-lbl">متابعين</div></div>
+    <div class="cstat"><div class="cstat-val red">113</div><div class="cstat-lbl">تغريدة منذ 2019</div></div>
+    <div class="cstat"><div class="cstat-val red">~200</div><div class="cstat-lbl">مشاهدة متوسط المنشور</div></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- SECTION 0: EXECUTIVE SUMMARY -->
+<section id="s0" class="active">
+  <div class="sec-head">
+    <div class="sec-num">00</div>
+    <div>
+      <div class="sec-title">الملخص التنفيذي</div>
+      <div class="sec-sub">التشخيص الصادق في 6 نقاط</div>
+    </div>
+  </div>
+
+  <div class="missing-data">
+    <strong>⚠️ بيانات مفقودة تؤثر على دقة التدقيق</strong>
+    لا توجد لقطات من X Analytics (البيانات التفصيلية للأداء، معدل نمو المتابعين، بيانات الجمهور). التدقيق يعتمد على المشاهدات الظاهرة في اللقطات وملاحظات المحتوى المرئي. لتدقيق أعمق: أرفق تصدير Analytics من آخر 90 يوم.
+  </div>
+
+  <div class="total-score">
+    <div class="total-score-val">43</div>
+    <div class="total-score-sub">النتيجة الكلية لحساب X</div>
+    <div class="total-score-label">من 100 — يحتاج إعادة هيكلة جذرية</div>
+  </div>
+
+  <div class="card-grid" style="margin-bottom: 24px;">
+    <div class="score-card">
+      <div class="score-header">
+        <span class="score-label">الملف الشخصي والبحث</span>
+        <span class="score-val yellow">14<small style="font-size:16px">/25</small></span>
+      </div>
+      <div class="score-bar-bg"><div class="score-bar yellow" style="width:56%"></div></div>
+      <div class="score-note">البايو ضعيف، لا كيوورد واضح</div>
+    </div>
+    <div class="score-card">
+      <div class="score-header">
+        <span class="score-label">عمق المحتوى</span>
+        <span class="score-val red">12<small style="font-size:16px">/30</small></span>
+      </div>
+      <div class="score-bar-bg"><div class="score-bar red" style="width:40%"></div></div>
+      <div class="score-note">محتوى ترويجي بالكامل، لا قيمة تعليمية</div>
+    </div>
+    <div class="score-card">
+      <div class="score-header">
+        <span class="score-label">التفاعل والمجتمع</span>
+        <span class="score-val red">9<small style="font-size:16px">/25</small></span>
+      </div>
+      <div class="score-bar-bg"><div class="score-bar red" style="width:36%"></div></div>
+      <div class="score-note">لا ردود، لا محادثات، لا حضور في النقاشات</div>
+    </div>
+    <div class="score-card">
+      <div class="score-header">
+        <span class="score-label">منظومة النمو</span>
+        <span class="score-val red">8<small style="font-size:16px">/20</small></span>
+      </div>
+      <div class="score-bar-bg"><div class="score-bar red" style="width:40%"></div></div>
+      <div class="score-note">لا نظام، نشر متقطع، لا قياس</div>
+    </div>
+  </div>
+
+  <div class="alert red"><strong>🔴 الحساب في وضع بث فقط</strong>ينشر المحتوى ولا أحد يرد، وهو لا يرد على أحد. الخوارزمية تعتبر هذا "حساباً ميتاً اجتماعياً" بغض النظر عن جودة التصميم.</div>
+  <div class="alert red"><strong>🔴 113 منشوراً في 7 سنوات = 1.3 منشور/شهر</strong>هذا الحساب شبه غائب. X تحتاج حضوراً منتظماً كي تتعرف عليك الخوارزمية.</div>
+  <div class="alert red"><strong>🔴 كل المحتوى ترويجي أو مناسباتي</strong>لا يوجد محتوى تعليمي، لا رأي، لا قصص، لا خلف الكواليس. الجمهور ليس لديه سبب للمتابعة أو التفاعل.</div>
+  <div class="alert yellow"><strong>🟡 البايو لا يخبر الخوارزمية من أنتم</strong>"تطبيق يساعدك تطلق حملاتك الإعلانية بأكثر من منصة بنفس الوقت" — صحيح لكن بلا كيوورد، بلا تخصص، بلا Hook.</div>
+  <div class="alert yellow"><strong>🟡 البوست المثبت قديم جداً (سبتمبر 2025)</strong>بوست اليوم الوطني مثبت. هذا يقول للزائر الجديد: "لا يوجد شيء يستحق التثبيت هنا."</div>
+  <div class="alert green"><strong>🟢 نقطة قوة: التصميم البصري قوي</strong>الهوية البصرية واضحة وجذابة. البانر محترف. شراكات مع زد تعطي مصداقية. هناك أساس يمكن البناء عليه.</div>
+</section>
+
+<!-- SECTION 1: RESEARCH -->
+<section id="s1">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <div>
+      <div class="sec-title">ملخص بحث الخوارزمية</div>
+      <div class="sec-sub">ما يهم فعلاً للنمو العضوي على X في 2025–2026</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">كيف يعمل الـ For You Feed الآن</div>
+
+    <div class="research-item">
+      <div class="research-title">إشارات التفاعل الأعلى وزناً <span class="source-tag inferred">مستنتج من GitHub</span></div>
+      <div class="research-body">الردود > الإعادة مع تعليق > الإشارة المرجعية (Bookmark) > وقت المشاهدة/الإقامة في المنشور > الإعادة البسيطة > اللايك. الردود تعني "هذا محتوى يُفكَّر فيه". الـ Bookmarks تعني "هذا مفيد لاحقاً". كلاهما إشارة جودة قوية. اللايك وحده يبقى ضعيف الوزن.</div>
+    </div>
+    <div class="research-item">
+      <div class="research-title">النقر على الملف الشخصي (Profile Click) <span class="source-tag official">رسمي</span></div>
+      <div class="research-body">X Algorithm يتتبع من يضغط على اسمك بعد رؤية منشورك. هذا مؤشر "هذا الشخص مثير للاهتمام" — يرفع توزيع منشوراتك المستقبلية على من يتابعون نفس الحسابات. إشارة قوية جداً يجب بناء المحتوى لتحقيقها.</div>
+    </div>
+    <div class="research-item">
+      <div class="research-title">التفاعل السلبي يعاقبك <span class="source-tag official">رسمي</span></div>
+      <div class="research-body">"Show less like this" و"Not interested" و"Block" و"Mute" كلها إشارات سلبية تقلل وصولك. المحتوى الترويجي الزائد أو المنشورات المناسباتية بلا قيمة تُولّد Passive Scrolling بدون تفاعل — وهذا بحد ذاته يضرك.</div>
+    </div>
+    <div class="research-item">
+      <div class="research-title">المحتوى الأصيل vs المُعاد <span class="source-tag inferred">مستنتج + خبراء</span></div>
+      <div class="research-body">X تُعاقب بشكل صريح المحتوى المعاد لمواقع خارجية (خاصة روابط خارجية في البوست الأساسي). الخوارزمية تُفضّل المحتوى الذي يُبقي الناس داخل X. النصيحة العملية: ضع الرابط في أول رد على منشورك، لا في المنشور ذاته.</div>
+    </div>
+    <div class="research-item">
+      <div class="research-title">الهاشتاقات في 2026 <span class="source-tag expert">تفسير الخبراء</span></div>
+      <div class="research-body">هاشتاق واحد أو اثنان مستهدفان لا يضران. أكثر من 3 تبدو spam وقد تُقلل الوصول. الهاشتاقات الطويلة عربية مثل #عزنا_بطبعنا لها جمهور محدود جداً. الأفضل: استخدام مصطلحات الصناعة كهاشتاقات بدلاً من إنشاء هاشتاقات خاصة بك.</div>
+    </div>
+    <div class="research-item">
+      <div class="research-title">نافذة التفاعل الأولى (60–90 دقيقة) <span class="source-tag inferred">مستنتج</span></div>
+      <div class="research-body">إذا حصل منشورك على تفاعل جيد في أول ساعة، تُرسله الخوارزمية لمزيد من الناس تدريجياً. إذا صمت المنشور في أول 90 دقيقة، يُدفن. هذا يعني: اختر وقت النشر بدقة، وكن جاهزاً للرد فوراً على أول تعليقات.</div>
+    </div>
+    <div class="research-item">
+      <div class="research-title">X Premium والتوثيق <span class="source-tag official">رسمي</span></div>
+      <div class="research-body">الحساب الموثق (✓ ذهبي للشركات) يُرجَّح يحصل على أولوية في بعض حالات التوزيع. لكن X Premium ليس بديلاً عن المحتوى الجيد — هو مُضخِّم لما هو جيد أصلاً، وليس منقذاً للمحتوى الضعيف.</div>
+    </div>
+    <div class="research-item">
+      <div class="research-title">ما يجب إيقافه فوراً في 2026 <span class="source-tag expert">خبراء + ملاحظة</span></div>
+      <div class="research-body">
+        <span class="tag red">روابط خارجية في البوست</span>
+        <span class="tag red">منشورات مناسباتية بلا قيمة</span>
+        <span class="tag red">محتوى ترويجي 100%</span>
+        <span class="tag red">هاشتاقات عشوائية كثيرة</span>
+        <span class="tag red">النشر ثم الاختفاء</span>
+        <span class="tag red">إعادة نشر بدون تعليق</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">تأثير الروابط الخارجية — دليل الممارسة</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الممارسة</th><th>التأثير على الوصول</th><th>البديل</th></tr></thead>
+        <tbody>
+          <tr><td>رابط في البوست الأساسي</td><td><span class="tag red">يقلل الوصول بشكل ملحوظ</span></td><td>ضعه في أول رد على المنشور</td></tr>
+          <tr><td>رابط في Thread (التغريدة الأخيرة)</td><td><span class="tag yellow">ضرر أقل</span></td><td>مقبول لكن انتبه لتوقيته</td></tr>
+          <tr><td>محتوى بدون رابط</td><td><span class="tag green">أعلى وصول</span></td><td>أضف CTA للـ Bio أو أول رد</td></tr>
+          <tr><td>صورة/فيديو مع Linktree</td><td><span class="tag yellow">متوسط</span></td><td>حوّل الـ Linktree لـ Bio فقط</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: AUDIT -->
+<section id="s2">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <div>
+      <div class="sec-title">بطاقات التدقيق الأربع</div>
+      <div class="sec-sub">تقييم مفصّل لكل جانب من جوانب الحساب</div>
+    </div>
+  </div>
+
+  <!-- Card 1 -->
+  <div class="criteria-card">
+    <div class="criteria-header c1">
+      <div>
+        <div style="font-size:12px; opacity:0.8; margin-bottom:4px">البطاقة الأولى</div>
+        <div style="font-size:18px; font-weight:700">الملف الشخصي ووضوح البحث</div>
+      </div>
+      <div class="criteria-score">14<span style="font-size:18px">/25</span></div>
+    </div>
+    <div class="criteria-body">
+      <div class="criteria-row">
+        <div class="criteria-col good">
+          <h4>✓ ما يعمل</h4>
+          <ul>
+            <li>البانر احترافي ويحمل رسالة "معك في كل نجاح تسويقي"</li>
+            <li>شارات Google Partner وSnapchat تُضيف مصداقية بصرية</li>
+            <li>اللوغو واضح ومميز ويُبنى عليه</li>
+            <li>رابط Linktree موجود في البايو</li>
+          </ul>
+        </div>
+        <div class="criteria-col bad">
+          <h4>✗ ما يضر</h4>
+          <ul>
+            <li>البايو لا يحتوي على كيوورد قابل للبحث (إعلانات، سوشال ميديا، تسويق رقمي)</li>
+            <li>البوست المثبت: يوم وطني من سبتمبر 2025 — يقتل الانطباع الأول</li>
+            <li>"Technology Company" تصنيف عام جداً</li>
+            <li>لا CTA واضح في البايو ("ابدأ اليوم" / "جرّب مجاناً")</li>
+            <li>لا يفهم الزائر في 5 ثوانٍ كيف يستفيد منك</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <div style="font-size:14px; font-weight:700; color: var(--purple-dark); margin-bottom:12px">3 خيارات بايو محسّنة</div>
+        <div class="bio-option">
+          <div class="opt-num">خيار أ — تركيز على الأداة</div>
+          <div class="opt-text">🚀 إطلاق إعلاناتك على كل المنصات بنقرة واحدة · Google · Snap · Meta<br>جرّب أوبتيمايز مجاناً ↓</div>
+        </div>
+        <div class="bio-option">
+          <div class="opt-num">خيار ب — تركيز على النتيجة</div>
+          <div class="opt-text">📈 صاحب المشروع الذي يُدير حملاته بنفسه — بدون وكالة، بدون تعقيد<br>تطبيق أوبتيمايز | أطلق حملتك الأولى اليوم ↓</div>
+        </div>
+        <div class="bio-option">
+          <div class="opt-num">خيار ج — تركيز على الهوية</div>
+          <div class="opt-text">📱 تطبيق الإعلانات الرقمية للسوق السعودي · Google Partner · Snapchat Partner<br>38,000+ حملة أُطلقت · انضم اليوم ↓</div>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <div style="font-size:14px; font-weight:700; color: var(--purple-dark); margin-bottom:8px">3 أفكار للبوست المثبت</div>
+        <div class="alert purple"><strong>فكرة 1: Thread تعليمية عن الإعلانات</strong>"لماذا إعلانك لا يبيع؟ 5 أخطاء يرتكبها 90% من أصحاب المشاريع" — تُثبت الخبرة وتجذب الجمهور المستهدف</div>
+        <div class="alert purple"><strong>فكرة 2: قصة نجاح بالأرقام</strong>منشور بصري يُظهر: "كيف ساعدنا متجراً يبيع 10 منتجات شهرياً يصل لـ 200 بيعة" مع لقطة من التطبيق</div>
+        <div class="alert purple"><strong>فكرة 3: فيديو توضيحي للمنتج</strong>60 ثانية: "هذا ما يحدث عندما تُطلق حملة على 5 منصات بنفس الوقت من تطبيق واحد"</div>
+      </div>
+      <div style="margin-top:16px">
+        <div style="font-size:14px; font-weight:700; color: var(--purple-dark); margin-bottom:8px">5 كيوورد يجب امتلاكها</div>
+        <span class="tag purple">إعلانات رقمية</span>
+        <span class="tag purple">تسويق المشاريع</span>
+        <span class="tag purple">حملات إعلانية</span>
+        <span class="tag purple">الإعلان على سناب</span>
+        <span class="tag purple">أوبتيمايز</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 2 -->
+  <div class="criteria-card">
+    <div class="criteria-header c2">
+      <div>
+        <div style="font-size:12px; opacity:0.8; margin-bottom:4px">البطاقة الثانية</div>
+        <div style="font-size:18px; font-weight:700">عمق المحتوى وإمكانية التوزيع</div>
+      </div>
+      <div class="criteria-score">12<span style="font-size:18px">/30</span></div>
+    </div>
+    <div class="criteria-body">
+      <div class="criteria-row">
+        <div class="criteria-col good">
+          <h4>✓ ما يعمل</h4>
+          <ul>
+            <li>التصميم البصري جذاب وبهوية واضحة</li>
+            <li>بعض المنشورات تحمل أرقام (38K حملة، 10K+ عميل)</li>
+            <li>استخدام Spaces مع زد — محتوى صوتي مميز</li>
+            <li>التوقيت الموسمي (اليوم الوطني، رمضان، محرم) موجود</li>
+          </ul>
+        </div>
+        <div class="criteria-col bad">
+          <h4>✗ ما يضر</h4>
+          <ul>
+            <li>100% من المحتوى إما ترويجي أو مناسباتي — صفر قيمة تعليمية</li>
+            <li>لا threads، لا رأي، لا وجهة نظر</li>
+            <li>كل منشور ينتهي بـ CTA للشراء — يشعر بالإرهاق</li>
+            <li>المنشورات مع روابط (optimizeapp.com) تضر الوصول</li>
+            <li>لا Hook قوي — المنشورات تبدأ مباشرة بالترويج</li>
+            <li>لا Threads تُبني السلطة الفكرية</li>
+            <li>أقل من 2 لايك على معظم المنشورات — إشارة خطيرة</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="alert red"><strong>المشكلة الجوهرية</strong>المحتوى يصرخ "اشترِ منّي" في كل منشور. X لا تنجح بهذا الأسلوب. الناس يتابعون من يعلّمهم أو يُسلّيهم أو يُلهمهم — ثم يشترون لاحقاً.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 3 -->
+  <div class="criteria-card">
+    <div class="criteria-header c3">
+      <div>
+        <div style="font-size:12px; opacity:0.8; margin-bottom:4px">البطاقة الثالثة</div>
+        <div style="font-size:18px; font-weight:700">إشارات التفاعل والمجتمع</div>
+      </div>
+      <div class="criteria-score">9<span style="font-size:18px">/25</span></div>
+    </div>
+    <div class="criteria-body">
+      <div class="criteria-row">
+        <div class="criteria-col good">
+          <h4>✓ ما يعمل</h4>
+          <ul>
+            <li>تفاعل مع زد عبر Spaces — شراكة تظهر في المحتوى</li>
+            <li>رد واحد ملاحظ ("شرفتونا وفرحتونا بحضوركم")</li>
+            <li>وجود متابعين من حسابات تسويق ووكالات — جمهور صحيح</li>
+          </ul>
+        </div>
+        <div class="criteria-col bad">
+          <h4>✗ ما يضر الوصول</h4>
+          <ul>
+            <li>الحساب ينشر ولا يرد — الردود = صفر في معظم المنشورات</li>
+            <li>لا مشاركة في نقاشات الإعلانات والتسويق على X</li>
+            <li>لا ردود ذكية على حسابات كبيرة في النيش</li>
+            <li>لا سؤال للجمهور، لا استطلاع رأي، لا إشراك</li>
+            <li>الخوارزمية لا "تعرف" من هو جمهورك لأنك لا تتفاعل</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="alert yellow"><strong>مفهوم جوهري: الخوارزمية تتعلم من تفاعلك</strong>عندما ترد على حسابات إعلانات وتسويق، X تفهم أنك "من هذا النيش". هذا يجعل منشوراتك تظهر لمتابعي تلك الحسابات أيضاً. عدم التفاعل = X لا تعرف لمن تُوزّع محتواك.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 4 -->
+  <div class="criteria-card">
+    <div class="criteria-header c4">
+      <div>
+        <div style="font-size:12px; opacity:0.8; margin-bottom:4px">البطاقة الرابعة</div>
+        <div style="font-size:18px; font-weight:700">منظومة النمو والتنفيذ</div>
+      </div>
+      <div class="criteria-score">8<span style="font-size:18px">/20</span></div>
+    </div>
+    <div class="criteria-body">
+      <div class="criteria-row">
+        <div class="criteria-col good">
+          <h4>✓ ما يعمل</h4>
+          <ul>
+            <li>هوية بصرية موحدة — الفريق يملك أصول تصميم</li>
+            <li>شراكة مع زد توفر فرص collab</li>
+            <li>موقع optimizeapp.com موجود كوجهة</li>
+          </ul>
+        </div>
+        <div class="criteria-col bad">
+          <h4>✗ ما يضر</h4>
+          <ul>
+            <li>لا تواتر نشر ثابت — فجوات أسابيع بين المنشورات</li>
+            <li>لا ركائز محتوى واضحة على X</li>
+            <li>لا نظام لإعادة توظيف المحتوى من منصات أخرى</li>
+            <li>لا تضخيم من الفريق/المؤسسين</li>
+            <li>لا مسار واضح من المتابعة إلى التجربة</li>
+            <li>لا بيانات تُقاس — لا تعديل ولا تحسين</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: CONTENT -->
+<section id="s3">
+  <div class="sec-head">
+    <div class="sec-num">03</div>
+    <div>
+      <div class="sec-title">تدقيق المحتوى والمستودع</div>
+      <div class="sec-sub">تحليل المنشورات الحالية + مواد جاهزة للتنفيذ</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">تحليل المنشورات الحالية</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المنشور</th><th>النوع</th><th>المشاهدات</th><th>التقييم</th><th>الإجراء</th></tr></thead>
+        <tbody>
+          <tr><td>يوم وطني "من عهد أبو تركي إلى عهد أبو سلمان"</td><td>مناسباتي</td><td>235</td><td><span class="tag yellow">متوسط</span></td><td>أوقف تثبيته فوراً</td></tr>
+          <tr><td>رد على Space زد (ليه تفشل الإعلانات)</td><td>تفاعل</td><td>361</td><td><span class="tag green">الأعلى أداءً</span></td><td>حوّله لـ Thread كاملة</td></tr>
+          <tr><td>يا هلا بشهرنا الأخضر (سبتمبر)</td><td>ترويجي موسمي</td><td>217</td><td><span class="tag yellow">متوسط</span></td><td>أعد إنتاجه بـ Hook أقوى</td></tr>
+          <tr><td>كود خصم KSA95 اليوم الوطني</td><td>ترويجي مباشر</td><td>201</td><td><span class="tag red">ضعيف</span></td><td>أضف قيمة قبل CTA</td></tr>
+          <tr><td>رسائل بإيموجي = تفاعل أعلى</td><td>تعليمي خفيف</td><td>175</td><td><span class="tag yellow">متوسط</span></td><td>طوّره — هذا النوع يمشي</td></tr>
+          <tr><td>بدايتنا (قصة العلامة)</td><td>قصة + إثبات</td><td>155</td><td><span class="tag green">جيد نسبياً</span></td><td>أعد إنتاجه بتفاصيل أكثر</td></tr>
+          <tr><td>مكسبك في يوليو (ترويج مع زد)</td><td>ترويجي</td><td>~150</td><td><span class="tag red">ضعيف</span></td><td>أضف "لماذا التوقيت؟" كـ Hook</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="alert green"><strong>الملاحظة الأهم</strong>المنشور الأعلى مشاهدة (361) كان رد على Space زد عن "ليه تفشل الإعلانات في المواسم". هذا مؤشر واضح: الجمهور يريد إجابات على مشاكله، ليس إعلانات.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">5 صيغ متكررة جاهزة للتطبيق</div>
+    <div class="content-examples">
+      <div class="example-box">
+        <div class="ex-label">صيغة 1 — سؤال + جواب</div>
+        ليش إعلانك ما يحوّل؟<br><br>السبب في 90% من الحالات:<br>▪ الصورة صحيحة<br>▪ النص صحيح<br>▪ لكن الجمهور غلط<br><br>تحديد الجمهور الصح = 3x نتائج بنفس الميزانية<br><br>[صورة توضيحية من التطبيق]
+      </div>
+      <div class="example-box">
+        <div class="ex-label">صيغة 2 — خطأ شائع</div>
+        أكثر غلطة أراها كل يوم في حملات المشاريع الصغيرة:<br><br>يشغلون حملة واحدة على منصة واحدة ويقولون "الإعلانات ما تنفع"<br><br>المشكلة مو الإعلانات<br>المشكلة: ما جرّبت الحل الصح بعد
+      </div>
+      <div class="example-box">
+        <div class="ex-label">صيغة 3 — رقم + قصة</div>
+        38,000 حملة أطلقناها مع عملائنا<br><br>الأكثر نجاحاً؟<br>مو الأكبر ميزانيةً<br>مو الأجمل تصميماً<br><br>الأكثر نجاحاً: الأسرع في الوقت الصح<br><br>التوقيت يفرق أكثر من المحتوى ✓
+      </div>
+      <div class="example-box">
+        <div class="ex-label">صيغة 4 — رأي جريء</div>
+        رأيي الصريح:<br><br>إعطاء وكالة 5,000 ريال شهرياً لإدارة إعلاناتك — هدر إذا كنت لسه في مرحلة التجربة<br><br>ابدأ بنفسك. فهم. جرّب. افشل بسرعة. اتعلم.<br><br>ثم إذا كبرت — دفع الوكالة يصبح منطقياً
+      </div>
+      <div class="example-box">
+        <div class="ex-label">صيغة 5 — خلف الكواليس</div>
+        شيء ما شاركناه قبل:<br><br>أول 6 أشهر من أوبتيمايز، عدد عملائنا = 0<br>أول لايك على أول بوست = من موظف عندنا<br><br>اليوم: 10,000+ عميل<br><br>الفرق؟ ما توقفنا عن البناء حتى حين ما أحد يشوفنا
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">5 أفكار Threads</div>
+    <div class="thread-idea">
+      <div class="ti-label">Thread 1</div>
+      <div class="ti-hook">🧵 دليل كامل: كيف تُطلق أول حملة إعلانية ناجحة بأقل من 500 ريال</div>
+      <div class="ti-tweets">7 تغريدات · تغريدة 1: الخطأ الذي يمنعك · 2: اختيار المنصة الصح · 3: الجمهور قبل الإبداع · 4: الميزانية الذكية · 5: القياس والتعديل · 6: مثال حقيقي · 7: الأداة التي تجمع كل شيء</div>
+    </div>
+    <div class="thread-idea">
+      <div class="ti-label">Thread 2</div>
+      <div class="ti-hook">🧵 ليه 70% من حملات المواسم تفشل — وكيف تكون في 30% الناجحة</div>
+      <div class="ti-tweets">6 تغريدات · تغريدة 1: الحقيقة المؤلمة · 2: الخطأ الأول (التأخر) · 3: الخطأ الثاني (نسخ المنافس) · 4: الخطأ الثالث (منصة واحدة) · 5: الحل العملي · 6: الأداة + CTA طبيعي</div>
+    </div>
+    <div class="thread-idea">
+      <div class="ti-label">Thread 3</div>
+      <div class="ti-hook">🧵 سنتان في الإعلانات الرقمية — أكثر 5 أشياء تعلمتها بالتجربة</div>
+      <div class="ti-tweets">6 تغريدات · قصة + درس في كل تغريدة · ختم بالرسالة الجوهرية للعلامة</div>
+    </div>
+    <div class="thread-idea">
+      <div class="ti-label">Thread 4</div>
+      <div class="ti-hook">🧵 Google Ads vs Snapchat vs Meta — أيها يناسب مشروعك؟ دليل عملي</div>
+      <div class="ti-tweets">7 تغريدات · تغريدة لكل منصة + جدول مقارنة + CTA</div>
+    </div>
+    <div class="thread-idea">
+      <div class="ti-label">Thread 5</div>
+      <div class="ti-hook">🧵 10 عملاء، 10 قصص نجاح — ما الذي جمع بينهم؟</div>
+      <div class="ti-tweets">10 تغريدات · كل تغريدة قصة قصيرة بالأرقام + الدرس · إثبات + وعي + مصداقية</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">10 أفكار منشورات قصيرة</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="post-box">
+        <div class="post-meta">تعليمي</div>
+        <div class="post-text">الفرق بين Reach وImpression وClick — وليش تخلط بينهم يكلفك فلوس</div>
+      </div>
+      <div class="post-box">
+        <div class="post-meta">رأي</div>
+        <div class="post-text">أكثر سؤال يُطرح علينا: "متى أبدأ بالإعلانات؟"<br>جوابي الصريح: قبل ما تشعر بأنك جاهز بـ 3 أشهر</div>
+      </div>
+      <div class="post-box">
+        <div class="post-meta">إثبات</div>
+        <div class="post-text">متجر ملابس نسائي · ميزانية يومية: 50 ريال · النتيجة بعد 30 يوم: 312 طلب<br>التفاصيل 👇</div>
+      </div>
+      <div class="post-box">
+        <div class="post-meta">تعليمي</div>
+        <div class="post-text">3 أشياء تقتل إعلانك قبل ما يشتغل:<br>1. صورة بدون hook بصري<br>2. جمهور واسع جداً<br>3. توقعات غير واقعية في أول 48 ساعة</div>
+      </div>
+      <div class="post-box">
+        <div class="post-meta">مجتمع</div>
+        <div class="post-text">سؤال لأصحاب المشاريع:<br>أول منصة جربتم فيها إعلانات إيش كانت؟ وش النتيجة؟ 👇</div>
+      </div>
+      <div class="post-box">
+        <div class="post-meta">شخصي / Behind the scenes</div>
+        <div class="post-text">شيء ما كنا نتوقعه وهو يبنيه أوبتيمايز:<br>أكثر من نصف عملائنا ما سبق لهم تشغيل إعلان واحد قبل.</div>
+      </div>
+      <div class="post-box">
+        <div class="post-meta">تفنيد خرافة</div>
+        <div class="post-text">خرافة الإعلانات الرقمية:<br>"تحتاج ميزانية كبيرة عشان تشتغل"<br><br>الحقيقة: تحتاج اختباراً ذكياً — حتى لو بـ 20 ريال/يوم</div>
+      </div>
+      <div class="post-box">
+        <div class="post-meta">منتج</div>
+        <div class="post-text">🆕 الآن: أطلق حملة على 5 منصات في نفس الوقت<br>بدون تسجيل متعدد · بدون تعقيد · من شاشة واحدة<br>[صورة من التطبيق]</div>
+      </div>
+      <div class="post-box">
+        <div class="post-meta">موسمي ذكي</div>
+        <div class="post-text">رمضان بعد شهرين<br>أصحاب المشاريع الناجحون يبدؤون تجهيز حملاتهم الآن<br>أنت وين من التجهيز؟</div>
+      </div>
+      <div class="post-box">
+        <div class="post-meta">ارتباط بالنقاش</div>
+        <div class="post-text">كلما سمعت "الإعلانات غالية وما تنفع"<br>أعرف إن المشكلة مو في الإعلانات<br>المشكلة: الإعلان الغلط للجمهور الغلط</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: ENGAGEMENT -->
+<section id="s4">
+  <div class="sec-head">
+    <div class="sec-num">04</div>
+    <div>
+      <div class="sec-title">تدقيق التفاعل + الروتين اليومي</div>
+      <div class="sec-sub">كيف تُدرّب الخوارزمية وتبني المجتمع</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">مع من يجب التفاعل</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>نوع الحساب</th><th>لماذا</th><th>كيف تتفاعل</th></tr></thead>
+        <tbody>
+          <tr><td>حسابات أصحاب مشاريع صغيرة/متوسطة سعودية</td><td>جمهورك المباشر</td><td>رد على شكاواهم من الإعلانات برأي حقيقي ومفيد</td></tr>
+          <tr><td>حسابات تسويق رقمي (مثل زد، Salla)</td><td>يشاركونك النيش</td><td>اشكر، أضف، اختلف بأدب — ليس فقط "شكراً"</td></tr>
+          <tr><td>محللون ومسوّقون رقميون</td><td>إثبات السلطة</td><td>أضف رأياً مختلفاً أو اتفق مع تفصيل إضافي</td></tr>
+          <tr><td>أصحاب متاجر إلكترونية</td><td>عملاء محتملون</td><td>أجب على تساؤلاتهم عن الإعلانات مباشرة</td></tr>
+          <tr><td>حسابات Google / Meta / Snap عربية</td><td>مصداقية وربط</td><td>علّق على إعلاناتهم الجديدة بتحليل مختصر</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">روتين التفاعل اليومي — 20 دقيقة</div>
+    <div class="routine-step"><div class="step-time">0–5 د</div><div class="step-text"><strong>فور النشر:</strong> رد على أول 3 تعليقات تصل خلال الساعة الأولى، ولو بجملة واحدة. هذا يُطلق الـ Engagement Loop.</div></div>
+    <div class="routine-step"><div class="step-time">5–10 د</div><div class="step-text"><strong>بحث النيش:</strong> ابحث عن "#إعلانات" أو "#تسويق_رقمي" أو "حملة إعلانية" — رد على منشورين بتعليق يضيف قيمة (مش مجرد إيموجي).</div></div>
+    <div class="routine-step"><div class="step-time">10–15 د</div><div class="step-text"><strong>حسابات الشراكة:</strong> رد على آخر منشور لحسابات مثل زد، Salla، أو شركاء تقنيين. التعليق يجب يُظهر خبرتك.</div></div>
+    <div class="routine-step"><div class="step-time">15–20 د</div><div class="step-text"><strong>حسابات الجمهور:</strong> رد على منشور صاحب مشروع يُعبّر عن إحباط من الإعلانات. قدّم حلاً مختصراً بدون بيع مباشر.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">10 أمثلة ردود جاهزة — بأسلوب أوبتيمايز</div>
+    <div class="reply-example">على منشور: "الإعلانات ما نفعت معي وما راح أجرب مجدداً"<br>→ هذا الكلام سمعته كثير، وفي الغالب القصة مو الإعلانات نفسها — الإعلان وصل للناس الغلط. إذا تبي نشوف وين الخلل، شاركنا شوية تفاصيل عن آخر حملة.</div>
+    <div class="reply-example">على منشور عن التسويق الموسمي:<br>→ التوقيت في الإعلانات الموسمية يفرق أكثر من الميزانية. اللي يبدأ قبل الموسم بأسبوعين يكسب اللي ينتظر آخر لحظة.</div>
+    <div class="reply-example">على منشور بيانات Google Ads:<br>→ إضافة مهمة على هذا: في السوق السعودي، Snap غالباً يكمّل Google بشكل ممتاز خاصة في فئات الـ B2C — الـ Cost per Conversion ينخفض عند الدمج.</div>
+    <div class="reply-example">على منشور نجاح متجر إلكتروني:<br>→ 🎉 هذا النوع من النتائج يُثبت شيئاً: المشاريع الصغيرة تقدر تنافس — المسألة أدوات صح.</div>
+    <div class="reply-example">على منشور يسأل: "إيش أفضل منصة إعلانية للمطاعم؟"<br>→ للمطاعم تحديداً: Snap ثم Instagram الأقوى. Google يكمّل للبحث المحلي ("مطعم قريب"). ابدأ بـ Snap لو جمهورك شباب سعودي.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">5 محادثات-باديات (Conversation Starters)</div>
+    <div class="post-box"><strong>سؤال الأسبوع:</strong> أصحاب المشاريع — إيش أكثر شيء محبط في تجربة الإعلانات الرقمية؟ 👇 الأجوبة تساعدنا نبني أدوات أحسن</div>
+    <div class="post-box"><strong>استطلاع:</strong> لو تقدر تحسّن شيء واحد في منصات الإعلانات، إيش يكون؟<br>[ ] تبسيط الواجهة<br>[ ] تقارير أوضح<br>[ ] دعم عربي أفضل<br>[ ] تكلفة أقل</div>
+    <div class="post-box"><strong>تحدٍّ:</strong> شاركنا أول حملة إعلانية شغّلتها وكانت النتيجة؟ بدون خجل — أول حملة لنا كانت بدون أي تحويل 😅</div>
+    <div class="post-box"><strong>رأي مثير للجدل:</strong> رأيي: وكالات التسويق الصغيرة ستعاني في 2026 لأن المشاريع بدأت تكتشف قدرتها على الإدارة الذاتية<br>اتفق أو اختلف؟</div>
+    <div class="post-box"><strong>معلومة مفاجئة:</strong> 65% من أصحاب المشاريع الذين جربوا أوبتيمايز لم يكن لديهم أي تجربة سابقة في الإعلانات الرقمية<br>هذا الرقم يُغيّر نظرتنا لمن نبني لهم المنتج</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">الـ 60–90 دقيقة الأولى بعد النشر — بروتوكول</div>
+    <div class="alert blue"><strong>هذه النافذة تحدد مصير المنشور</strong>إذا تفاعل المنشور بشكل جيد في أول 60-90 دقيقة، الخوارزمية تُوسّع توزيعه تلقائياً.</div>
+    <div class="routine-step"><div class="step-time">د 0</div><div class="step-text">انشر البوست — لا ترابط خارجية في البوست ذاته</div></div>
+    <div class="routine-step"><div class="step-time">د 1</div><div class="step-text">أضف أول رد (من نفس الحساب): سؤال أو تفصيل إضافي أو رابط إذا لزم</div></div>
+    <div class="routine-step"><div class="step-time">د 5</div><div class="step-text">اطلب من فرد الفريق يتفاعل (لايك + رد حقيقي، ليس "ممتاز!")</div></div>
+    <div class="routine-step"><div class="step-time">د 30</div><div class="step-text">رد على كل تعليق وصل حتى الآن بإجابة حقيقية</div></div>
+    <div class="routine-step"><div class="step-time">د 60</div><div class="step-text">إذا لا يوجد تفاعل: رد على 3-5 منشورات في النيش من حساب البراند لجذب نشاط</div></div>
+  </div>
+</section>
+
+<!-- SECTION 5: 30-DAY PLAN -->
+<section id="s5">
+  <div class="sec-head">
+    <div class="sec-num">05</div>
+    <div>
+      <div class="sec-title">خطة النمو 30 يوم</div>
+      <div class="sec-sub">هيكل أسبوعي + مزيج محتوى + موجز الفريق</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">مزيج المحتوى المقترح</div>
+    <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; text-align:center; margin-bottom:16px;">
+      <div style="background:var(--blue-bg); border-radius:8px; padding:14px 8px;">
+        <div style="font-size:24px; font-weight:700; color:var(--blue);">40%</div>
+        <div style="font-size:12px; color:var(--blue);">تعليمي</div>
+      </div>
+      <div style="background:var(--purple-bg); border-radius:8px; padding:14px 8px;">
+        <div style="font-size:24px; font-weight:700; color:var(--purple-dark);">25%</div>
+        <div style="font-size:12px; color:var(--purple-dark);">رأي/سلطة</div>
+      </div>
+      <div style="background:var(--green-bg); border-radius:8px; padding:14px 8px;">
+        <div style="font-size:24px; font-weight:700; color:#3B6D11;">20%</div>
+        <div style="font-size:12px; color:#3B6D11;">إثبات/قصص</div>
+      </div>
+      <div style="background:var(--yellow-bg); border-radius:8px; padding:14px 8px;">
+        <div style="font-size:24px; font-weight:700; color:#854F0B;">10%</div>
+        <div style="font-size:12px; color:#854F0B;">منتج</div>
+      </div>
+      <div style="background:var(--gray-bg); border-radius:8px; padding:14px 8px;">
+        <div style="font-size:24px; font-weight:700; color:var(--gray);">5%</div>
+        <div style="font-size:12px; color:var(--gray);">شخصي/BTS</div>
+      </div>
+    </div>
+    <div class="alert blue"><strong>لماذا 40% تعليمي؟</strong>الحساب الآن يعاني من انعدام الثقة والمصداقية. المحتوى التعليمي هو أسرع طريقة لبناء سلطة في النيش. بعد بناء القاعدة (8-12 أسبوع)، يمكن تحريك المزيج لمزيد من الإثبات والمنتج.</div>
+  </div>
+
+  <div class="plan-week open">
+    <div class="plan-week-header" onclick="toggleWeek(this)">
+      <div class="plan-week-title">الأسبوع الأول: التأسيس والإصلاحات الفورية</div>
+      <button class="collapse-btn">▾</button>
+    </div>
+    <div class="plan-week-body">
+      <div class="alert yellow"><strong>أهداف الأسبوع:</strong>إصلاح الملف الشخصي + نشر أول Thread تعليمية + بدء روتين التفاعل اليومي</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div>
+          <div class="plan-day"><div class="plan-day-name">الأحد</div><ul><li>حدّث البايو بأحد الخيارات الثلاثة</li><li>أزل البوست المثبت (اليوم الوطني)</li><li>أضف CTA في البايو</li></ul></div>
+          <div class="plan-day"><div class="plan-day-name">الاثنين</div><ul><li>انشر Thread تعليمية (5-7 تغريدات): "كيف تطلق أول حملة بـ 500 ريال"</li><li>20 دقيقة تفاعل في النيش</li></ul></div>
+          <div class="plan-day"><div class="plan-day-name">الثلاثاء</div><ul><li>منشور قصير: سؤال للجمهور عن تجاربهم مع الإعلانات</li><li>رد على كل جواب يصل خلال اليوم</li></ul></div>
+        </div>
+        <div>
+          <div class="plan-day"><div class="plan-day-name">الأربعاء</div><ul><li>تفاعل فقط — لا نشر — رد على 10 حسابات في النيش</li></ul></div>
+          <div class="plan-day"><div class="plan-day-name">الخميس</div><ul><li>منشور إثبات: بدايتنا بالأرقام (38K حملة، 10K عميل) بصورة جديدة</li><li>ثبّت هذا المنشور</li></ul></div>
+          <div class="plan-day"><div class="plan-day-name">الجمعة–السبت</div><ul><li>تفاعل خفيف، راجع الإحصاءات</li><li>ماذا تعلمنا هذا الأسبوع؟</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="plan-week">
+    <div class="plan-week-header" onclick="toggleWeek(this)">
+      <div class="plan-week-title">الأسبوع الثاني: بناء السلطة</div>
+      <button class="collapse-btn">▾</button>
+    </div>
+    <div class="plan-week-body">
+      <div class="alert purple"><strong>الهدف:</strong>نشر Thread ثانية + منشوران رأي + بدء قياس الـ Engagement Rate</div>
+      <div class="plan-day"><div class="plan-day-name">المحتوى الأسبوعي</div><ul><li>Thread ثانية: "ليه 70% من حملات المواسم تفشل"</li><li>منشور رأي جريء: "وكالة أو إدارة ذاتية؟"</li><li>منشور تعليمي قصير: الفرق بين Reach وImpression</li><li>تفاعل يومي 20 دقيقة — ركّز على ردود بقيمة</li><li>قياس: مشاهدات، ردود، bookmarks</li></ul></div>
+    </div>
+  </div>
+
+  <div class="plan-week">
+    <div class="plan-week-header" onclick="toggleWeek(this)">
+      <div class="plan-week-title">الأسبوع الثالث: الإثبات والمجتمع</div>
+      <button class="collapse-btn">▾</button>
+    </div>
+    <div class="plan-week-body">
+      <div class="alert green"><strong>الهدف:</strong>أول قصة نجاح عميل + تفاعل مع Spaces أو Space خاصة + محتوى BTS أول مرة</div>
+      <div class="plan-day"><div class="plan-day-name">المحتوى الأسبوعي</div><ul><li>قصة نجاح عميل بالأرقام (بإذنه)</li><li>منشور خلف الكواليس — يوم عمل عادي</li><li>منشور تعليمي: Google Ads vs Snap للمبتدئين</li><li>رد ذكي وطويل على نقاش كبير في نيش التسويق</li><li>Thread قصيرة (4 تغريدات) عن توقيت الإعلانات الموسمية</li></ul></div>
+    </div>
+  </div>
+
+  <div class="plan-week">
+    <div class="plan-week-header" onclick="toggleWeek(this)">
+      <div class="plan-week-title">الأسبوع الرابع: الاختبار والتحسين</div>
+      <button class="collapse-btn">▾</button>
+    </div>
+    <div class="plan-week-body">
+      <div class="alert blue"><strong>الهدف:</strong>مراجعة ما نجح وما فشل، اختبار صيغة جديدة، أول منشور منتج محترم (ليس مجرد إعلان)</div>
+      <div class="plan-day"><div class="plan-day-name">المحتوى + القياس</div><ul><li>اختبر صيغة جديدة: فيديو قصير (60 ثانية) من التطبيق</li><li>منشور منتج ذكي: "هذا ما يراه عملاؤنا بعد أول أسبوع"</li><li>تقرير 30 يوم داخلي: ماذا نشرنا، ماذا نجح، ما الذي نوقفه</li><li>تحديد 3 صيغ "فائزة" للشهر القادم</li></ul></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px;">
+    <div class="card-title">موجز الفريق الداخلي — جاهز للإرسال</div>
+    <div style="background: #F8F8F8; border-radius: var(--radius-sm); padding: 20px; font-size:14px; line-height:1.8; border: 0.5px solid var(--border);">
+      <strong>عنوان: لماذا نحتاج مشاركتك في نمو حساب X</strong>
+      <div class="brief-section" style="margin-top:16px;">
+        <h4>لماذا يهمنا X العضوي؟</h4>
+        <ul>
+          <li>X هو المكان الذي يتحدث فيه أصحاب المشاريع السعوديون عن تحديات أعمالهم يومياً</li>
+          <li>الوصول العضوي مجاني — كل تفاعل حقيقي يُقلل تكلفة الاكتساب</li>
+          <li>الخوارزمية تكافئ الحسابات ذات التفاعل الحقيقي والمتواصل</li>
+        </ul>
+      </div>
+      <div class="brief-section">
+        <h4>ما نطلبه منك أسبوعياً (5 دقائق فقط)</h4>
+        <ul>
+          <li>عندما ينشر حساب @optimize_app: أعد التغريدة مع تعليق حقيقي مكوّن من جملة أو اثنتين</li>
+          <li>إذا تفاعلت مع محتوى تسويقي أو إعلانات في نيشنا: علّق بما تراه من منظور عملك</li>
+          <li>إذا رأيت سؤالاً يتعلق بالإعلانات الرقمية: أجب وأشر لـ @optimize_app بشكل طبيعي</li>
+        </ul>
+      </div>
+      <div class="brief-section">
+        <h4>ما لا تفعله</h4>
+        <ul class="no">
+          <li class="no">لا تعيد التغريدة بدون تعليق — يبدو مصطنعاً</li>
+          <li class="no">لا تكتب "منتج رائع" أو "ممتاز" — غير مقنع</li>
+          <li class="no">لا تطلب من الناس الشراء أو التسجيل مباشرة</li>
+          <li class="no">لا تنشر نفس الشيء من كل حسابات الفريق في نفس الوقت</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: PRIORITIES -->
+<section id="s6">
+  <div class="sec-head">
+    <div class="sec-num">06</div>
+    <div>
+      <div class="sec-title">قائمة الأولويات</div>
+      <div class="sec-sub">مرتبة بالتأثير — ابدأ من الأعلى</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">أعلى 10 إصلاحات بالأثر</div>
+    <div class="priority-item">
+      <div class="priority-num high">1</div>
+      <div class="priority-text"><strong>ابدأ بروتين التفاعل اليومي (20 دقيقة)</strong><span>بدونه: كل إصلاح آخر يصبح بلا قيمة. الخوارزمية لا تعرف لمن تُوزّع محتواك.</span></div>
+    </div>
+    <div class="priority-item">
+      <div class="priority-num high">2</div>
+      <div class="priority-text"><strong>أزل البوست المثبت (اليوم الوطني) وثبّت Thread تعليمية</strong><span>الانطباع الأول للزائر الجديد يحدد قرار المتابعة. هذا إصلاح فوري.</span></div>
+    </div>
+    <div class="priority-item">
+      <div class="priority-num high">3</div>
+      <div class="priority-text"><strong>حدّث البايو بكيوورد + CTA واضح</strong><span>الخوارزمية تقرأ البايو لتصنيف حسابك. الزائر يقرأه ليقرر المتابعة.</span></div>
+    </div>
+    <div class="priority-item">
+      <div class="priority-num high">4</div>
+      <div class="priority-text"><strong>أوقف نشر الروابط الخارجية في البوست الأساسي</strong><span>ضعها في أول رد بدلاً من ذلك. تأثير فوري على الوصول.</span></div>
+    </div>
+    <div class="priority-item">
+      <div class="priority-num high">5</div>
+      <div class="priority-text"><strong>انشر Thread تعليمية واحدة هذا الأسبوع</strong><span>هذا يُثبت السلطة، يجلب المتابعين الصح، ويدرّب الخوارزمية على نيشك.</span></div>
+    </div>
+    <div class="priority-item">
+      <div class="priority-num mid">6</div>
+      <div class="priority-text"><strong>احتفظ بتواتر 4-5 منشورات/أسبوع</strong><span>أهم من الكمية الكبيرة. الانتظام يُنمّي الحساب أسرع من 10 منشورات في يوم واحد.</span></div>
+    </div>
+    <div class="priority-item">
+      <div class="priority-num mid">7</div>
+      <div class="priority-text"><strong>اختبر صيغة "سؤال للجمهور" كل أسبوع</strong><span>أسرع طريقة لتوليد ردود حقيقية — والردود هي أعلى إشارة جودة في X.</span></div>
+    </div>
+    <div class="priority-item">
+      <div class="priority-num mid">8</div>
+      <div class="priority-text"><strong>وثّق وانشر قصة نجاح عميل واحدة كل أسبوعين</strong><span>الإثبات بالأرقام يُقنع أكثر من أي ادعاء تسويقي.</span></div>
+    </div>
+    <div class="priority-item">
+      <div class="priority-num low">9</div>
+      <div class="priority-text"><strong>فعّل مشاركة الفريق في تضخيم المنشورات</strong><span>الفريق هو أكثر موارد مجانية لتوسيع الوصول — لا تُضيّعها.</span></div>
+    </div>
+    <div class="priority-item">
+      <div class="priority-num low">10</div>
+      <div class="priority-text"><strong>راجع Analytics أسبوعياً وطوّع المزيج بناءً على البيانات</strong><span>ما يُقاس يتحسّن. ما لا يُقاس يُعاد بنفس الطريقة الخاطئة.</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">3 انتصارات سريعة — افعلها اليوم</div>
+    <div class="quick-wins">
+      <div class="qw-card">
+        <div class="qw-num">اليوم الآن</div>
+        <p>أزل البوست المثبت القديم (اليوم الوطني) وضع مكانه أقوى منشور لديك حالياً</p>
+      </div>
+      <div class="qw-card">
+        <div class="qw-num">خلال ساعة</div>
+        <p>حدّث البايو: أضف كيوورد واحد (إعلانات رقمية / حملات سوشال ميديا) + CTA + رابط</p>
+      </div>
+      <div class="qw-card">
+        <div class="qw-num">هذا اليوم</div>
+        <p>رد على 5 منشورات في نيش الإعلانات/المشاريع برد حقيقي مفيد — ليس إيموجي فقط</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3 أشياء تختبرها هذا الأسبوع</div>
+    <div class="alert purple"><strong>اختبار 1:</strong>انشر Thread تعليمية وقِس عدد الردود والـ Bookmarks والـ Profile Clicks مقارنة بمنشور ترويجي عادي</div>
+    <div class="alert purple"><strong>اختبار 2:</strong>جرّب وقتَي نشر: 8-9 صباحاً vs 7-8 مساءً. أيهما يُولّد تفاعلاً أسرع في أول 60 دقيقة؟</div>
+    <div class="alert purple"><strong>اختبار 3:</strong>انشر منشوراً بـ Hook سؤال ("هل تعرف كم تكلّفك كل نقرة فعلياً؟") مقابل Hook خبر ("3 أخطاء تقتل حملتك"). أيهما يجذب ردوداً أكثر؟</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3 مؤشرات تتابعها أسبوعياً</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المؤشر</th><th>الوضع الحالي</th><th>الهدف بعد 30 يوم</th><th>كيف تقيسه</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Replies لكل منشور</strong></td><td>0–1</td><td>3–5</td><td>X Analytics → Post Activity</td></tr>
+          <tr><td><strong>Bookmarks لكل منشور</strong></td><td>0–1</td><td>5+</td><td>X Analytics → Post Activity</td></tr>
+          <tr><td><strong>نمو المتابعين الأسبوعي</strong></td><td>غير معروف</td><td>+20-30/أسبوع</td><td>X Analytics → Audience</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="alert green"><strong>ماذا يبدو النجاح بعد 30 يوم؟</strong>500+ متابع جديد · Thread واحدة تتجاوز 2,000 مشاهدة · معدل رد على كل منشور يتجاوز 3 ردود · وجود محادثات حقيقية في التعليقات · بدء ظهور الحساب في "For You" لأشخاص لا يتابعوننا</div>
+  </div>
+
+</section>
+
+</div><!-- end wrap -->
+
+<div style="background:#1a1a1a; color:rgba(255,255,255,0.4); text-align:center; padding:20px; font-size:12px; margin-top:40px;">
+  تدقيق حساب X — تطبيق أوبتيمايز · @optimize_app · يونيو 2026 · سري وخاص
+</div>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelector('#' + id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    t.classList.remove('active');
+  });
+  const ids = ['s0','s1','s2','s3','s4','s5','s6'];
+  const idx = ids.indexOf(id);
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function toggleWeek(el) {
+  el.closest('.plan-week').classList.toggle('open');
+}
+</script>
+</body>
+</html>
